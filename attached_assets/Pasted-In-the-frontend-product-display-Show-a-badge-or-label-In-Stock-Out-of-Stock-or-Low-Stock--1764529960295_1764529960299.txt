@@ -1,0 +1,231 @@
+In the frontend product display:
+
+Show a badge or label:
+
+“In Stock”, “Out of Stock”, or “Low Stock” based on stockStatus.
+
+When stockStatus = "OUT_OF_STOCK", disable “Add to Cart” and show a message like “Currently out of stock”.
+
+2.2 Admin UI for stock status
+
+In the admin panel product form:
+
+Add a dropdown or toggle to set stock status:
+
+IN_STOCK
+
+OUT_OF_STOCK
+
+LOW_STOCK
+
+Ensure that editing an existing product also allows changing its stock status and saving to the backend.
+
+2.3 Admin: upload images (NOT just URLs)
+
+Currently, products use image URLs. Extend the platform to allow image file uploads from the admin panel:
+
+Backend:
+
+Use multer (or similar) in Express to handle file uploads.
+
+Set up an upload route, e.g.:
+
+POST /api/admin/upload (or POST /api/admin/products/:id/images) accepting multipart/form-data.
+
+Save images to a local folder, e.g. /uploads/products.
+
+Generate a public-serving URL for each image (e.g., /uploads/products/filename.jpg).
+
+Serve /uploads as static files from Express: app.use('/uploads', express.static('uploads')).
+
+When a file is uploaded for a product:
+
+Create a corresponding ProductImage row using the generated URL.
+
+Frontend (Admin):
+
+In the “Add Product” and “Edit Product” forms:
+
+Allow the admin to:
+
+Upload multiple image files for a single product (at least 3).
+
+Use <input type="file" multiple />.
+
+Show preview thumbnails of uploaded images.
+
+On submit:
+
+Create or update the product (name, description, price, category, gender, age group, stockStatus, isNew, isBest).
+
+Then upload selected images to the upload endpoint and attach them to that product.
+
+Ensure validation:
+
+A product should have at least 3 images (after uploads).
+
+If admin tries to save with fewer than 3 images, show a clear error.
+
+=====================================
+3. REMOVE “DESIGNED FOR REPLIT”
+
+Find and remove ALL visible text like:
+
+“Designed for Replit”
+
+Any Replit branding note that appears in the app UI by default.
+
+This includes:
+
+Footer texts
+
+Banners
+
+Any template text that references Replit design.
+
+(Do NOT remove legitimate technical Replit configuration; only remove it from user-facing UI.)
+
+=====================================
+4. POPUPS / FEATURE BANNERS ON HOMEPAGE
+
+Add attractive popups or feature banners (non-intrusive, can be cards or small info blocks) highlighting key benefits. Implement these as:
+
+A horizontal row of info cards or icons (desktop).
+
+A vertical stacked layout on mobile.
+
+Use the following marketing texts and structure:
+
+4.1 Core marketing points
+
+Create visually appealing cards/blocks with icons (or simple icons placeholders) and these titles + descriptions:
+
+Title: Free Return
+
+Subtitle: 7 days money back guarantee!
+
+Title: Free Shipping
+
+Subtitle: Free shipping on all orders above KES 3,000
+
+Title: Support 24/7
+
+Subtitle: We support online 24 hrs a day
+
+Title: Receive Gift Card
+
+Subtitle: Receive gift on orders over KES 6,500
+
+Title: Secure Payment
+
+Subtitle: We Value Your Security
+
+Title: Online Service
+
+Subtitle: Free return products in 7 days
+
+Display them in a consistent, stylish way (cards, subtle shadows, icons, etc.). These can be at the bottom of the homepage or under the hero slider.
+
+4.2 Additional popups/sections for:
+
+Brands
+
+Gift Vouchers
+
+Affiliates
+
+Specials
+
+Implementation idea:
+
+Create a section with 4 clickable boxes or small “promo cards”:
+
+Brands:
+
+Short text: “Discover our curated selection of African and global fashion brands.”
+
+Link to a future /brands page (can be placeholder).
+
+Gift Vouchers:
+
+Short text: “Send a Sheliana gift voucher to friends and family.”
+
+Link to a /gift-vouchers page (can be a simple info page explaining gift cards/vouchers).
+
+Affiliates:
+
+Short text: “Partner with Sheliana and earn through our affiliate program.”
+
+Link to /affiliates.
+
+Specials:
+
+Short text: “Explore current promotions, discounts and limited-time offers.”
+
+Link to /specials.
+
+These do not need full backend functionality right now, but the pages/routes should exist with basic descriptive content so nothing is broken.
+
+=====================================
+5. VISUAL & RESPONSIVE POLISH (NO BLUE)
+
+Ensure:
+
+All newly added sections (Customer Care, Contact Us, Shipping, Returns, Size Guide, popups/cards) follow the existing Sheliana design system.
+
+They are fully responsive and mobile-friendly.
+
+Re-confirm:
+
+No blue colors have been reintroduced in any of the new sections or components.
+
+All feature banners/popups blend with the existing color palette and typography.
+
+=====================================
+6. FINAL CHECKLIST
+
+Before finishing:
+
+Footer:
+
+Check all links: Customer Care, Contact Us, Shipping Information, Returns & Exchanges, Size Guide.
+
+Contact Us page:
+
+Shows email contact@sheliana.co.ke and phone 0754 961 079 (Nelvin).
+
+Form submits successfully and shows a success message.
+
+Admin:
+
+Can log in as admin.
+
+Can create a product, upload multiple image files (not just URLs), assign category, gender, age group, stockStatus, and toggles like isNew/isBest.
+
+Can edit product, update stock status, and manage images.
+
+User:
+
+Sees stock badges (In Stock / Out of Stock / Low Stock).
+
+Cannot add out-of-stock items to cart.
+
+Homepage:
+
+Shows marketing popups/cards for:
+
+Free Return, Free Shipping, Support 24/7, Receive Gift Card, Secure Payment, Online Service.
+
+Shows additional boxes/sections for Brands, Gift Vouchers, Affiliates, Specials.
+
+Branding:
+
+Store is clearly a fashion store.
+
+No “Designed for Replit” text anywhere in the UI.
+
+Colors:
+
+Confirm again that no blue color is used anywhere.
+
+The result should be a more complete, professional Sheliana fashion ecommerce store with helpful customer information pages, a capable admin panel with real image uploads, and attractive marketing popups/banners.

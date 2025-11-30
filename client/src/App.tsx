@@ -19,6 +19,10 @@ import Admin from "@/pages/admin";
 import ContactPage from "@/pages/contact";
 import AuthPage from "@/pages/auth";
 import AccountPage from "@/pages/account";
+import CustomerCare from "@/pages/customer-care";
+import ShippingInfo from "@/pages/shipping-info";
+import ReturnsExchanges from "@/pages/returns";
+import SizeGuide from "@/pages/size-guide";
 
 function Router() {
   return (
@@ -32,8 +36,13 @@ function Router() {
         <Route path="/order-confirmation/:id" component={OrderConfirmation} />
         <Route path="/admin" component={Admin} />
         <Route path="/contact" component={ContactPage} />
+        <Route path="/contact-us" component={ContactPage} />
         <Route path="/login" component={AuthPage} />
         <Route path="/account" component={AccountPage} />
+        <Route path="/customer-care" component={CustomerCare} />
+        <Route path="/shipping-information" component={ShippingInfo} />
+        <Route path="/returns-exchanges" component={ReturnsExchanges} />
+        <Route path="/size-guide" component={SizeGuide} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

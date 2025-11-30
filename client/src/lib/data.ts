@@ -12,6 +12,7 @@ export const PAYBILL_ACCOUNT = "100100100";
 export type Category = "Bags" | "Dresses" | "Shoes" | "Belts" | "Caps" | "Sunglasses";
 export type Gender = "MEN" | "WOMEN" | "BOYS" | "GIRLS" | "UNISEX";
 export type AgeGroup = "ADULT" | "KIDS";
+export type StockStatus = "IN_STOCK" | "OUT_OF_STOCK" | "LOW_STOCK";
 
 export interface ProductImage {
   id: number;
@@ -30,6 +31,7 @@ export interface Product {
   forAgeGroup: AgeGroup;
   isNew: boolean;
   isBest: boolean;
+  stockStatus: StockStatus;
   createdAt: string; // ISO date string
 }
 
@@ -52,6 +54,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: true,
     isBest: true,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-28T10:00:00Z",
   },
   {
@@ -65,6 +68,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: true,
     isBest: false,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-29T10:00:00Z",
   },
   {
@@ -78,6 +82,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: false,
     isBest: true,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-15T10:00:00Z",
   },
   {
@@ -91,6 +96,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: false,
     isBest: true,
+    stockStatus: "LOW_STOCK",
     createdAt: "2025-10-01T10:00:00Z",
   },
   {
@@ -104,6 +110,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: true,
     isBest: false,
+    stockStatus: "OUT_OF_STOCK",
     createdAt: "2025-11-25T10:00:00Z",
   },
   {
@@ -117,6 +124,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: false,
     isBest: false,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-20T10:00:00Z",
   },
   {
@@ -130,6 +138,7 @@ export const products: Product[] = [
     forAgeGroup: "KIDS",
     isNew: false,
     isBest: true,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-10T10:00:00Z",
   },
   {
@@ -143,6 +152,7 @@ export const products: Product[] = [
     forAgeGroup: "KIDS",
     isNew: true,
     isBest: false,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-30T10:00:00Z",
   },
     {
@@ -156,6 +166,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: false,
     isBest: false,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-09-15T10:00:00Z",
   },
     {
@@ -169,6 +180,7 @@ export const products: Product[] = [
     forAgeGroup: "ADULT",
     isNew: true,
     isBest: false,
+    stockStatus: "IN_STOCK",
     createdAt: "2025-11-22T10:00:00Z",
   },
 ];

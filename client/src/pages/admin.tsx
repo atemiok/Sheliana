@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
-import { products, CATEGORIES, Category, Gender, AgeGroup, Product } from "@/lib/data";
+import { products, CATEGORIES, Category, Gender, AgeGroup, Product, StockStatus } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Image as ImageIcon, Edit, Save, Check, X } from "lucide-react";
+import { Plus, Trash2, Image as ImageIcon, Edit, Save, Check, X, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -19,9 +19,10 @@ export default function Admin() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Mock Product State (since we are frontend only, we manage state here for the session)
+  // Mock Product State
   const [localProducts, setLocalProducts] = useState<Product[]>(products);
   const [isEditing, setIsEditing] = useState<number | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   
   // Mock Orders State
   const [localOrders, setLocalOrders] = useState([
@@ -43,20 +44,29 @@ export default function Admin() {
     category: "Bags" as Category,
     forGender: "WOMEN" as Gender,
     forAgeGroup: "ADULT" as AgeGroup,
+    stockStatus: "IN_STOCK" as StockStatus,
     isNew: false,
     isBest: false,
-    image1: "",
-    image2: "",
-    image3: "",
   };
   const [formData, setFormData] = useState(initialFormState);
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const newFiles = Array.from(e.target.files).map(file => URL.createObjectURL(file));
+      setUploadedFiles(prev => [...prev, ...newFiles]);
+    }
+  };
+
+  const removeUploadedFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
 
   const handleSaveProduct = (e: React.FormEvent) => {
     e.preventDefault();
     
     // Validation
-    if (!formData.image1 || !formData.image2 || !formData.image3) {
-      toast({ title: "Error", description: "Please provide at least 3 image URLs", variant: "destructive" });
+    if (uploadedFiles.length < 3) {
+      toast({ title: "Error", description: "Please upload at least 3 images", variant: "destructive" });
       return;
     }
 
@@ -68,14 +78,15 @@ export default function Admin() {
       category: formData.category,
       forGender: formData.forGender,
       forAgeGroup: formData.forAgeGroup,
+      stockStatus: formData.stockStatus,
       isNew: formData.isNew,
       isBest: formData.isBest,
       createdAt: new Date().toISOString(),
-      images: [
-        { id: 1, url: formData.image1, alt: `${formData.name} 1` },
-        { id: 2, url: formData.image2, alt: `${formData.name} 2` },
-        { id: 3, url: formData.image3, alt: `${formData.name} 3` },
-      ]
+      images: uploadedFiles.map((url, idx) => ({
+        id: idx + 1,
+        url: url,
+        alt: `${formData.name} ${idx + 1}`
+      }))
     };
 
     if (isEditing) {
@@ -88,6 +99,7 @@ export default function Admin() {
 
     setIsEditing(null);
     setFormData(initialFormState);
+    setUploadedFiles([]);
   };
 
   const handleEditClick = (product: Product) => {
@@ -99,12 +111,11 @@ export default function Admin() {
       category: product.category,
       forGender: product.forGender,
       forAgeGroup: product.forAgeGroup,
+      stockStatus: product.stockStatus,
       isNew: product.isNew,
       isBest: product.isBest,
-      image1: product.images[0]?.url || "",
-      image2: product.images[1]?.url || "",
-      image3: product.images[2]?.url || "",
     });
+    setUploadedFiles(product.images.map(img => img.url));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -163,6 +174,22 @@ export default function Admin() {
                       />
                     </div>
                     <div className="space-y-2">
+                      <Label>Stock Status</Label>
+                      <Select 
+                        value={formData.stockStatus} 
+                        onValueChange={(v: StockStatus) => setFormData({...formData, stockStatus: v})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="IN_STOCK">In Stock</SelectItem>
+                          <SelectItem value="LOW_STOCK">Low Stock</SelectItem>
+                          <SelectItem value="OUT_OF_STOCK">Out of Stock</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
                       <Label>Category</Label>
                       <Select 
                         value={formData.category} 
@@ -216,23 +243,35 @@ export default function Admin() {
                     </div>
 
                     <div className="space-y-4 border-t pt-4">
-                      <Label className="text-base font-semibold">Images (URLs)</Label>
-                      <p className="text-xs text-muted-foreground">Must provide 3 URLs</p>
-                      <Input 
-                        placeholder="Image URL 1 (Main)" 
-                        value={formData.image1} 
-                        onChange={e => setFormData({...formData, image1: e.target.value})}
-                      />
-                      <Input 
-                        placeholder="Image URL 2" 
-                        value={formData.image2} 
-                        onChange={e => setFormData({...formData, image2: e.target.value})}
-                      />
-                      <Input 
-                        placeholder="Image URL 3" 
-                        value={formData.image3} 
-                        onChange={e => setFormData({...formData, image3: e.target.value})}
-                      />
+                      <Label className="text-base font-semibold flex items-center gap-2">
+                        Images <span className="text-xs font-normal text-muted-foreground">(Min 3 required)</span>
+                      </Label>
+                      
+                      <div className="grid grid-cols-3 gap-2 mb-2">
+                        {uploadedFiles.map((url, idx) => (
+                          <div key={idx} className="relative aspect-square rounded-md overflow-hidden group border">
+                            <img src={url} alt="Preview" className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => removeUploadedFile(idx)}
+                              className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                        <label className="aspect-square rounded-md border-2 border-dashed flex flex-col items-center justify-center cursor-pointer hover:bg-secondary/20 transition-colors">
+                          <Upload className="w-6 h-6 text-muted-foreground mb-1" />
+                          <span className="text-xs text-muted-foreground">Upload</span>
+                          <input 
+                            type="file" 
+                            multiple 
+                            accept="image/*" 
+                            className="hidden" 
+                            onChange={handleFileUpload}
+                          />
+                        </label>
+                      </div>
                     </div>
 
                     <div className="flex gap-4 pt-2">
@@ -259,6 +298,7 @@ export default function Admin() {
                         <Button type="button" variant="outline" className="flex-1" onClick={() => {
                           setIsEditing(null);
                           setFormData(initialFormState);
+                          setUploadedFiles([]);
                         }}>Cancel</Button>
                       )}
                       <Button type="submit" className="flex-1">
@@ -276,8 +316,11 @@ export default function Admin() {
               <div className="grid grid-cols-1 gap-4">
                 {localProducts.map(product => (
                   <div key={product.id} className="flex gap-4 p-4 bg-card border rounded-xl items-center shadow-sm">
-                    <div className="h-20 w-20 bg-secondary/20 rounded-lg overflow-hidden shrink-0">
+                    <div className="h-20 w-20 bg-secondary/20 rounded-lg overflow-hidden shrink-0 relative">
                       <img src={product.images[0].url} alt={product.name} className="h-full w-full object-cover" />
+                      {product.stockStatus === "OUT_OF_STOCK" && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-[10px] font-bold">SOLD OUT</div>
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
@@ -285,7 +328,10 @@ export default function Admin() {
                         <Badge variant="outline" className="text-[10px] h-5">{product.category}</Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">KES {product.price.toLocaleString()}</p>
-                      <div className="flex gap-2 mt-1">
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        <Badge variant={product.stockStatus === "IN_STOCK" ? "default" : product.stockStatus === "LOW_STOCK" ? "secondary" : "destructive"} className="text-[10px] h-5 px-1">
+                           {product.stockStatus.replace(/_/g, " ")}
+                        </Badge>
                         {product.isNew && <Badge className="text-[10px] h-5 px-1 bg-blue-100 text-blue-700 border-none shadow-none">New</Badge>}
                         {product.isBest && <Badge className="text-[10px] h-5 px-1 bg-amber-100 text-amber-700 border-none shadow-none">Best</Badge>}
                       </div>

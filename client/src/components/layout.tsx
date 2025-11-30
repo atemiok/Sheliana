@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { ShoppingBag, Menu, X, Search, User, LogOut } from "lucide-react";
+import { ShoppingBag, Menu, X, Search, User, LogOut, Instagram, Facebook, Twitter } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/shop", label: "Shop All" },
     { href: "/shop?category=Dresses", label: "Dresses" },
     { href: "/shop?category=Bags", label: "Bags" },
-    { href: "/contact", label: "Contact" },
+    { href: "/contact-us", label: "Contact" },
   ];
 
   return (
@@ -160,8 +160,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
               Curated African fashion for the modern individual. Quality, style, and elegance in every piece.
             </p>
-            <p className="text-sm font-medium">
-              Contact Nelvin: <a href="tel:0754961079" className="hover:text-primary transition-colors">0754 961 079</a>
+            <p className="text-sm font-medium text-foreground">
+              Customer Care (Nelvin): <br/>
+              <a href="tel:0754961079" className="hover:text-primary transition-colors">0754 961 079</a> | <a href="mailto:contact@sheliana.co.ke" className="hover:text-primary transition-colors">contact@sheliana.co.ke</a>
             </p>
           </div>
           <div>
@@ -174,21 +175,33 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold mb-4">Customer Care</h4>
+            <h4 className="font-bold mb-4">Help & Information</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link href="/contact">Contact Us</Link></li>
-              <li><a href="#">Shipping Information</a></li>
-              <li><a href="#">Returns & Exchanges</a></li>
-              <li><a href="#">Size Guide</a></li>
+              <li><Link href="/customer-care">Customer Care</Link></li>
+              <li><Link href="/contact-us">Contact Us</Link></li>
+              <li><Link href="/shipping-information">Shipping Information</Link></li>
+              <li><Link href="/returns-exchanges">Returns & Exchanges</Link></li>
+              <li><Link href="/size-guide">Size Guide</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="font-bold mb-4">Newsletter</h4>
-            <p className="text-sm text-muted-foreground mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
+            <h4 className="font-bold mb-4">Follow Us</h4>
+            <div className="flex gap-4 mb-6">
+              <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary hover:text-white">
+                <Instagram className="w-5 h-5" />
+              </Button>
+              <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary hover:text-white">
+                <Facebook className="w-5 h-5" />
+              </Button>
+              <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary hover:text-white">
+                <Twitter className="w-5 h-5" />
+              </Button>
+            </div>
+            <p className="text-sm text-muted-foreground mb-2">Subscribe to our newsletter</p>
             <div className="flex gap-2">
               <input 
                 type="email" 
-                placeholder="Enter your email" 
+                placeholder="Email address" 
                 className="flex-1 bg-background border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <Button size="sm">Join</Button>
@@ -197,7 +210,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="container mx-auto px-4 mt-12 pt-8 border-t text-center text-xs text-muted-foreground flex flex-col md:flex-row justify-between items-center gap-4">
           <p>© 2025 Sheliana Fashion. All rights reserved.</p>
-          <p>Designed for Replit</p>
+          <div className="flex gap-4">
+            <a href="#" className="hover:text-foreground">Privacy Policy</a>
+            <a href="#" className="hover:text-foreground">Terms of Service</a>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { products, heroBanner } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Star, TrendingUp, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Star, TrendingUp, Sparkles, ChevronLeft, ChevronRight, Truck, RefreshCcw, Clock, Gift, ShieldCheck, Headphones } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import hero1 from '@assets/generated_images/african_fashion_hero_-_casual.png';
 import hero2 from '@assets/generated_images/african_fashion_hero_-_streetwear.png';
 import hero3 from '@assets/generated_images/african_fashion_hero_-_accessories.png';
@@ -120,6 +121,47 @@ export default function Home() {
               onClick={() => setCurrentSlide(index)}
               className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentSlide ? "bg-white w-8" : "bg-white/50 hover:bg-white/80"}`}
             />
+          ))}
+        </div>
+      </section>
+
+      {/* Features / Marketing Popups */}
+      <section className="container mx-auto px-4 -mt-12 relative z-20">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[
+            { icon: RefreshCcw, title: "Free Return", subtitle: "7 days guarantee" },
+            { icon: Truck, title: "Free Shipping", subtitle: "On orders over 3k" },
+            { icon: Clock, title: "Support 24/7", subtitle: "Online support" },
+            { icon: Gift, title: "Gift Card", subtitle: "On orders over 6.5k" },
+            { icon: ShieldCheck, title: "Secure Pay", subtitle: "100% Secure" },
+            { icon: Headphones, title: "Online Service", subtitle: "Call us anytime" },
+          ].map((feature, i) => (
+             <div key={i} className="bg-card shadow-lg p-4 rounded-xl flex flex-col items-center text-center border hover:-translate-y-1 transition-transform duration-300">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-3">
+                  <feature.icon className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-sm">{feature.title}</h3>
+                <p className="text-[10px] text-muted-foreground">{feature.subtitle}</p>
+             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Promo Cards */}
+      <section className="container mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {[
+             { title: "Brands", desc: "Discover curated global brands.", link: "/shop" },
+             { title: "Gift Vouchers", desc: "Send love to friends & family.", link: "/shop" },
+             { title: "Affiliates", desc: "Partner and earn with us.", link: "/contact-us" },
+             { title: "Specials", desc: "Limited time offers & discounts.", link: "/shop?isBest=true" },
+          ].map((promo, i) => (
+            <Link key={i} href={promo.link}>
+              <div className="bg-secondary/30 p-6 rounded-2xl hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer group h-full flex flex-col justify-center">
+                <h3 className="font-heading text-xl font-bold mb-2">{promo.title}</h3>
+                <p className="text-sm opacity-80 group-hover:opacity-100">{promo.desc}</p>
+              </div>
+            </Link>
           ))}
         </div>
       </section>

@@ -1,0 +1,332 @@
+You have ALREADY built a full-stack fashion ecommerce app called **Sheliana** (NOT an electronics store) using React (Vite) + Node/Express + SQLite/Prisma, with:
+
+- Fashion-only products (bags, dresses, shoes, belts, caps, sunglasses, etc.).
+- User accounts + order history.
+- Admin panel for products & orders.
+- Paybill checkout flow (Paybill 247247, Account 100100100) with manual M-Pesa code entry.
+- Multiple images per product, African models, and HD hero slider on homepage.
+- No blue colors in the UI.
+
+Now EXTEND and IMPROVE the existing project with the following changes. Do NOT rebuild from scratch; refactor and add features.
+
+=====================================
+1. CREATE CUSTOMER INFO PAGES & FOOTER LINKS
+=====================================
+
+Create **static info pages/sections**, each with meaningful content, and link them clearly (e.g., in the footer and/or main navigation):
+
+1.1 Customer Care
+- Create a “Customer Care” page (`/customer-care`) with:
+  - Short description of Sheliana’s customer-first policy.
+  - Sections covering:
+    - General inquiries.
+    - Help with orders and payments.
+    - How to track orders.
+    - Operating hours (use something generic like “Mon–Sat, 9am–6pm EAT” – NO need to be exact, just not empty).
+  - Clear call-to-action: “If you need help, contact us directly via phone or email on the Contact Us page.”
+
+1.2 Contact Us
+- Create a “Contact Us” page (`/contact-us`) with:
+  - Email: **contact@sheliana.co.ke**
+  - Phone: **0754 961 079** (Nelvin)
+  - Simple form fields:
+    - Name
+    - Email
+    - Phone (optional)
+    - Message
+  - On submit:
+    - For now, just send POST to a dummy `/api/contact` endpoint that logs or stores the message (no real email integration needed).
+    - Show a success message like: “Thank you for contacting us. We’ll get back to you soon.”
+
+- In the footer, add a clear link:
+  - “Contact Us” → `/contact-us`
+  - Display somewhere: “Customer Care (Nelvin): 0754 961 079 | contact@sheliana.co.ke”
+
+1.3 Shipping Information
+- Create a “Shipping Information” page (`/shipping-information`) with content like:
+  - Delivery timelines (e.g., Nairobi within X days, other towns Y days – generic but realistic).
+  - Free shipping policy:
+    - “Free shipping on all orders above KES 3,000.”
+  - Any notes about delivery partners, delivery windows, etc.
+  - Mention that currently Sheliana ships within Kenya only (if that’s the assumed scope; keep it generic but not empty).
+
+1.4 Returns & Exchanges
+- Create a “Returns & Exchanges” page (`/returns-exchanges`) describing:
+  - “7 days money back guarantee” / free returns for eligible products.
+  - Process:
+    - How to request a return or exchange.
+    - Conditions (e.g., unworn, with tags, original packaging, etc.).
+  - Brief explanation that refunds/credits are processed after checking the returned item.
+  - This should align with the marketing popups:
+    - “Free Return – 7 days money back guarantee!”
+
+1.5 Size Guide
+- Create a “Size Guide” page (`/size-guide`) with:
+  - Generic size conversion charts for:
+    - Dresses / tops.
+    - Shoes.
+    - Some common international size mappings (e.g., S/M/L, numeric sizes).
+  - Tips on how to measure yourself.
+  - Make content realistic but generic. No need to be brand-specific, just helpful.
+
+1.6 Footer links
+- In the site footer, include clearly visible links:
+  - Customer Care → `/customer-care`
+  - Contact Us → `/contact-us`
+  - Shipping Information → `/shipping-information`
+  - Returns & Exchanges → `/returns-exchanges`
+  - Size Guide → `/size-guide`
+
+=====================================
+2. ADMIN: STOCK STATUS + FULL IMAGE UPLOAD
+=====================================
+
+2.1 Stock status on products
+- Extend the Product model to track stock status, for example:
+
+```prisma
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  price       Int
+  category    String
+  forGender   String
+  forAgeGroup String
+  isNew       Boolean   @default(false)
+  isBest      Boolean   @default(false)
+  stockStatus String    @default("IN_STOCK") // e.g. "IN_STOCK", "OUT_OF_STOCK", "LOW_STOCK"
+  createdAt   DateTime  @default(now())
+  images      ProductImage[]
+}
+In the frontend product display:
+
+Show a badge or label:
+
+“In Stock”, “Out of Stock”, or “Low Stock” based on stockStatus.
+
+When stockStatus = "OUT_OF_STOCK", disable “Add to Cart” and show a message like “Currently out of stock”.
+
+2.2 Admin UI for stock status
+
+In the admin panel product form:
+
+Add a dropdown or toggle to set stock status:
+
+IN_STOCK
+
+OUT_OF_STOCK
+
+LOW_STOCK
+
+Ensure that editing an existing product also allows changing its stock status and saving to the backend.
+
+2.3 Admin: upload images (NOT just URLs)
+
+Currently, products use image URLs. Extend the platform to allow image file uploads from the admin panel:
+
+Backend:
+
+Use multer (or similar) in Express to handle file uploads.
+
+Set up an upload route, e.g.:
+
+POST /api/admin/upload (or POST /api/admin/products/:id/images) accepting multipart/form-data.
+
+Save images to a local folder, e.g. /uploads/products.
+
+Generate a public-serving URL for each image (e.g., /uploads/products/filename.jpg).
+
+Serve /uploads as static files from Express: app.use('/uploads', express.static('uploads')).
+
+When a file is uploaded for a product:
+
+Create a corresponding ProductImage row using the generated URL.
+
+Frontend (Admin):
+
+In the “Add Product” and “Edit Product” forms:
+
+Allow the admin to:
+
+Upload multiple image files for a single product (at least 3).
+
+Use <input type="file" multiple />.
+
+Show preview thumbnails of uploaded images.
+
+On submit:
+
+Create or update the product (name, description, price, category, gender, age group, stockStatus, isNew, isBest).
+
+Then upload selected images to the upload endpoint and attach them to that product.
+
+Ensure validation:
+
+A product should have at least 3 images (after uploads).
+
+If admin tries to save with fewer than 3 images, show a clear error.
+
+=====================================
+3. REMOVE “DESIGNED FOR REPLIT”
+
+Find and remove ALL visible text like:
+
+“Designed for Replit”
+
+Any Replit branding note that appears in the app UI by default.
+
+This includes:
+
+Footer texts
+
+Banners
+
+Any template text that references Replit design.
+
+(Do NOT remove legitimate technical Replit configuration; only remove it from user-facing UI.)
+
+=====================================
+4. POPUPS / FEATURE BANNERS ON HOMEPAGE
+
+Add attractive popups or feature banners (non-intrusive, can be cards or small info blocks) highlighting key benefits. Implement these as:
+
+A horizontal row of info cards or icons (desktop).
+
+A vertical stacked layout on mobile.
+
+Use the following marketing texts and structure:
+
+4.1 Core marketing points
+
+Create visually appealing cards/blocks with icons (or simple icons placeholders) and these titles + descriptions:
+
+Title: Free Return
+
+Subtitle: 7 days money back guarantee!
+
+Title: Free Shipping
+
+Subtitle: Free shipping on all orders above KES 3,000
+
+Title: Support 24/7
+
+Subtitle: We support online 24 hrs a day
+
+Title: Receive Gift Card
+
+Subtitle: Receive gift on orders over KES 6,500
+
+Title: Secure Payment
+
+Subtitle: We Value Your Security
+
+Title: Online Service
+
+Subtitle: Free return products in 7 days
+
+Display them in a consistent, stylish way (cards, subtle shadows, icons, etc.). These can be at the bottom of the homepage or under the hero slider.
+
+4.2 Additional popups/sections for:
+
+Brands
+
+Gift Vouchers
+
+Affiliates
+
+Specials
+
+Implementation idea:
+
+Create a section with 4 clickable boxes or small “promo cards”:
+
+Brands:
+
+Short text: “Discover our curated selection of African and global fashion brands.”
+
+Link to a future /brands page (can be placeholder).
+
+Gift Vouchers:
+
+Short text: “Send a Sheliana gift voucher to friends and family.”
+
+Link to a /gift-vouchers page (can be a simple info page explaining gift cards/vouchers).
+
+Affiliates:
+
+Short text: “Partner with Sheliana and earn through our affiliate program.”
+
+Link to /affiliates.
+
+Specials:
+
+Short text: “Explore current promotions, discounts and limited-time offers.”
+
+Link to /specials.
+
+These do not need full backend functionality right now, but the pages/routes should exist with basic descriptive content so nothing is broken.
+
+=====================================
+5. VISUAL & RESPONSIVE POLISH (NO BLUE)
+
+Ensure:
+
+All newly added sections (Customer Care, Contact Us, Shipping, Returns, Size Guide, popups/cards) follow the existing Sheliana design system.
+
+They are fully responsive and mobile-friendly.
+
+Re-confirm:
+
+No blue colors have been reintroduced in any of the new sections or components.
+
+All feature banners/popups blend with the existing color palette and typography.
+
+=====================================
+6. FINAL CHECKLIST
+
+Before finishing:
+
+Footer:
+
+Check all links: Customer Care, Contact Us, Shipping Information, Returns & Exchanges, Size Guide.
+
+Contact Us page:
+
+Shows email contact@sheliana.co.ke and phone 0754 961 079 (Nelvin).
+
+Form submits successfully and shows a success message.
+
+Admin:
+
+Can log in as admin.
+
+Can create a product, upload multiple image files (not just URLs), assign category, gender, age group, stockStatus, and toggles like isNew/isBest.
+
+Can edit product, update stock status, and manage images.
+
+User:
+
+Sees stock badges (In Stock / Out of Stock / Low Stock).
+
+Cannot add out-of-stock items to cart.
+
+Homepage:
+
+Shows marketing popups/cards for:
+
+Free Return, Free Shipping, Support 24/7, Receive Gift Card, Secure Payment, Online Service.
+
+Shows additional boxes/sections for Brands, Gift Vouchers, Affiliates, Specials.
+
+Branding:
+
+Store is clearly a fashion store.
+
+No “Designed for Replit” text anywhere in the UI.
+
+Colors:
+
+Confirm again that no blue color is used anywhere.
+
+The result should be a more complete, professional Sheliana fashion ecommerce store with helpful customer information pages, a capable admin panel with real image uploads, and attractive marketing popups/banners.
