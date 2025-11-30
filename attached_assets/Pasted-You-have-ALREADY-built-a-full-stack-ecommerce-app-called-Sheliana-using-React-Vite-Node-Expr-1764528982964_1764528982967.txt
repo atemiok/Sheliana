@@ -1,0 +1,400 @@
+You have ALREADY built a full-stack ecommerce app called **Sheliana** using React (Vite) + Node/Express + SQLite/Prisma, with:
+- Fashion products (bags, dresses, shoes, belts, caps, sunglasses, etc.)
+- Paybill checkout flow (no real M-Pesa API): Paybill 247247, Account 100100100, user enters M-Pesa confirmation code.
+- Filters/sorting for adults/kids, gender, price, latest, new, best.pes dd filte by age the add kids age 
+- Multiple images per product.
+- Basic admin panel (even if currently broken).
+
+Now, IMPROVE and FIX the existing project with the following requirements. DO NOT rebuild from scratch. Refactor and extend.
+
+=====================================
+1. STORE POSITIONING – FASHION ONLY
+=====================================
+
+1.1 This is NOT an electronics shop.
+- Make sure ALL wording and branding clearly position Sheliana as a **fashion store**:
+  - Focus on fashion items: clothes, shoes, bags, caps, belts, sunglasses, accessories.
+- Remove or rewrite any references to electronics, gadgets, “electro”, techy devices, etc.
+
+1.2 Update text content:
+- Home page hero headings, subheadings, and call-to-actions must talk about:
+  - African fashion
+  - Style, outfits, accessories
+  - Dressing for work, events, casual looks, streetwear, etc.
+- Product copy, category descriptions, and banners must be fashion-focused.
+
+=====================================
+2. USER ACCOUNTS & ORDER HISTORY
+=====================================
+
+2.1 User model
+Extend the database schema to include a User model, e.g. (Prisma-style):
+
+```prisma
+model User {
+  id             Int      @id @default(autoincrement())
+  name           String
+  email          String   @unique
+  phone          String?
+  passwordHash   String
+  createdAt      DateTime @default(now())
+  orders         Order[]
+}
+Update Order model to include:
+
+userId Int?
+
+user User? @relation(fields: [userId], references: [id])
+
+2.2 Authentication
+Implement a simple, secure auth system:
+
+Backend:
+
+Routes:
+
+POST /api/auth/register
+
+Body: name, email, phone (optional), password.
+
+Hash password with bcrypt (or similar) before storing.
+
+Return basic user info (without password).
+
+POST /api/auth/login
+
+Body: email, password.
+
+Check credentials, return a JWT or signed session token.
+
+GET /api/auth/me
+
+Returns currently authenticated user info.
+
+Use JWT-based auth or secure session cookies:
+
+Protect certain routes (like /api/orders/mine and admin routes) with middleware.
+
+Frontend:
+
+Add UI for:
+
+Register
+
+Login
+
+Logout
+
+Store auth token securely (e.g., HttpOnly cookie or localStorage if simpler).
+
+Show “My Account” / “Order History” in navbar when user is logged in.
+
+Show “Login / Register” when they are not.
+
+2.3 Order history for users
+
+Backend:
+
+Add route: GET /api/orders/mine
+
+Requires auth.
+
+Returns all orders belonging to the logged-in user, including items and status.
+
+Frontend:
+
+Add a “My Account” page with:
+
+Basic user details (name, email, phone).
+
+List of past orders:
+
+Order ID
+
+Date
+
+Status (e.g. PENDING_VERIFICATION, APPROVED, REJECTED/CANCELLED)
+
+Total amount
+
+Option to expand/view order details (items list).
+
+2.4 Checkout integration with accounts
+
+If user is logged in:
+
+Pre-fill checkout form with their name, email, and phone.
+
+Link the created order to userId.
+
+If not logged in:
+
+Allow guest checkout, but encourage login/sign-up.
+
+Orders without user stay with userId = null.
+
+=====================================
+3. ADMIN PANEL – FULLY WORKING
+
+The admin panel is not working right now. FIX it and make it fully functional.
+
+3.1 Admin auth
+
+Implement a simple admin authentication layer:
+
+Option A: separate AdminUser model.
+
+Option B (simpler): Mark certain User(s) as admin (add isAdmin Boolean @default(false) to the User model).
+
+Use an environment variable ADMIN_DEFAULT_EMAIL and ADMIN_DEFAULT_PASSWORD to seed an initial admin, or create one manually via script.
+
+Protect admin routes and admin frontend pages so only logged-in admin users can access them.
+
+3.2 Admin routes (backend)
+Ensure these routes work and are protected by admin auth:
+
+Product management:
+
+GET /api/admin/products – list products with pagination.
+
+POST /api/admin/products – create product (with validation, including multiple images).
+
+PUT /api/admin/products/:id – update product details (name, description, price, category, forGender, forAgeGroup, isNew, isBest, etc.).
+
+DELETE /api/admin/products/:id – delete product (optional).
+
+Product images:
+
+POST /api/admin/products/:id/images – add multiple ProductImage URLs.
+
+DELETE /api/admin/products/images/:imageId – delete one image (ensure at least 3 remain).
+
+Orders:
+
+GET /api/admin/orders – list all orders with filters and sorting:
+
+Filter by status: PENDING_VERIFICATION, APPROVED, REJECTED, CANCELLED.
+
+GET /api/admin/orders/:id – get order details (customer info, items, mpesaCode).
+
+PATCH /api/admin/orders/:id/status – update order status.
+
+3.3 Admin panel UI (frontend)
+Create a clean, responsive admin interface:
+
+Admin login page.
+
+Admin dashboard with sidebar navigation:
+
+Products
+
+Orders
+
+(Optional) Users
+
+Products section:
+
+Table with:
+
+Name, category, price, gender, age group, isNew, isBest.
+
+Buttons:
+
+Add Product (opens form/modal).
+
+Edit Product (opens form with existing values).
+
+Manage Images (list image URLs with thumbnails, add/remove).
+
+Orders section:
+
+Table with:
+
+Order ID, customer name, phone, total, status, createdAt.
+
+Click row to view:
+
+Order items (name, quantity, price).
+
+M-Pesa confirmation code.
+
+Paybill/account used.
+
+Buttons to:
+
+Approve (set status to APPROVED / CONFIRMED).
+
+Reject/Cancel (set status to REJECTED or CANCELLED).
+
+Make sure actions update the UI immediately.
+
+=====================================
+4. CONTACT US – NELVIN INFO
+
+4.1 Contact section/page
+Add a Contact Us page or section with clear, visible contact details:
+
+Name: Nelvin
+
+Phone: 0754 961 079
+
+Display something like:
+
+“Contact Nelvin: 0754 961 079”
+
+Optionally include an email placeholder (if none is known, don’t invent one; just show the phone).
+
+Add a contact form:
+
+Name
+
+Email
+
+Message
+(For now, it can just log to console or send to a dummy endpoint; no real email integration needed.)
+
+4.2 Footer
+Include short contact reference in footer:
+
+“For inquiries, contact Nelvin: 0754 961 079”
+
+=====================================
+5. IMAGERY – AFRICAN & COLOURFUL
+
+5.1 Product photos – colorful and varied
+
+Ensure sample/seed data uses product images that are:
+
+Colorful (different colors for clothes, shoes, bags, etc.).
+
+Visually appealing and consistent with the brand.
+
+Avoid dull, monochrome images for everything.
+
+Each product already has at least 3 images: use different angles and, where appropriate, different color variants.
+
+5.2 People must be Africans
+
+For any images showing people (models, lifestyle shots, banners):
+
+Use African models. It’s a Kenyan fashion store.
+
+Adjust any existing seed image URLs to reflect African people in the photos (e.g., via Unsplash or similar).
+
+5.3 Home page hero: HD slider/carousel
+
+Replace the static hero with a high-quality image slider component:
+
+Use 3 HD hero images that:
+
+Feature African models wearing fashion items (dresses, shoes, bags, caps, sunglasses).
+
+Visually match and blend with the store’s color palette (NO blue tones).
+
+The slider should:
+
+Auto-rotate with a smooth animation.
+
+Have pagination dots or arrows.
+
+Pause on hover (desktop) if possible.
+
+For each slide:
+
+Show different fashion mood (e.g., casual daywear, evening look, streetwear).
+
+Show corresponding headline & subtext:
+
+The text must change with each slide.
+
+Example:
+
+Slide 1: “African Elegance for Every Day”
+
+Slide 2: “Bold Streetwear, Made in Kenya”
+
+Slide 3: “Colourful Accessories to Complete Your Look”
+
+The text should animate with the slide:
+
+Slide-in, fade-in, or subtle motion matching the image transition.
+
+Ensure transitions feel smooth and modern.
+
+=====================================
+6. COLORS & RESPONSIVENESS (NO BLUE)
+
+6.1 Colors
+
+Continue to:
+
+Match the general feel of the earlier reference store,
+
+But do not use blue anywhere:
+
+No blue text, buttons, borders, icons, or backgrounds.
+
+Review:
+
+Tailwind classes like text-blue-*, bg-blue-*, border-blue-*, etc.
+
+Raw hex codes like #0000FF, #1D4ED8, #3B82F6, etc.
+
+Replace all of them with non-blue alternatives that fit Sheliana’s brand.
+
+6.2 Responsiveness & polish
+
+Verify the entire site is fully responsive:
+
+Navbar (collapsible menu on mobile).
+
+Hero slider (images crop nicely, text stays readable).
+
+Product grid (1 column on small screens, 2-4 on larger screens).
+
+Cart, checkout, account, and admin pages all work on mobile.
+
+Use modern visual touches across the site:
+
+Smooth hover transitions.
+
+Elegant shadows and rounded corners.
+
+Consistent spacing, typography, and hierarchy.
+
+=====================================
+7. FINAL QA
+
+Before considering this done, run through:
+
+Register a new user, log in, log out.
+
+Browse categories (bags, dresses, shoes, belts, caps, sunglasses).
+
+Apply filters (Adults/Kids, Boys/Girls, etc.) and sort by price/latest/new/best.
+
+View product details with multiple colorful images.
+
+Add to cart, go to checkout, see Paybill 247247 & Account 100100100.
+
+Enter M-Pesa confirmation code and place an order.
+
+As user, visit “My Account” and see order history.
+
+Log in as ADMIN:
+
+Manage products (add/edit, manage images).
+
+View orders, see mpesaCode and details.
+
+Approve/reject orders and see status update.
+
+Check Contact Us page and footer for:
+
+Nelvin – 0754 961 079
+
+Check that all homepage hero images are HD, African-focused, fashion-themed, and fully blend with the store’s color palette, with moving text synchronized to the slides.
+
+Confirm there are absolutely no blue colors used in the UI.
+
+The result should be a polished, modern, Kenyan fashion ecommerce store called Sheliana, with working admin tools, user accounts and history, AfricaAfrican imagery, and a beautiful, responsive experience.

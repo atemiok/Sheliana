@@ -1,14 +1,23 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { ShoppingBag, Menu, X, Search, User } from "lucide-react";
+import { ShoppingBag, Menu, X, Search, User, LogOut } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { CATEGORIES } from "@/lib/data";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { itemCount } = useCart();
+  const { user, logout, isAdmin } = useAuth();
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
@@ -17,6 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/shop", label: "Shop All" },
     { href: "/shop?category=Dresses", label: "Dresses" },
     { href: "/shop?category=Bags", label: "Bags" },
+    { href: "/contact", label: "Contact" },
   ];
 
   return (
@@ -44,11 +54,37 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-             <Link href="/admin">
-              <Button variant="ghost" size="icon" className="hidden sm:flex" title="Admin Panel">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="hidden sm:flex" title="My Account">
+                    <User className="h-5 w-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/account">Order History</Link>
+                  </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin">Admin Dashboard</Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="text-destructive">
+                    <LogOut className="mr-2 h-4 w-4" /> Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+               <Link href="/login">
+                <Button variant="ghost" size="icon" className="hidden sm:flex" title="Login">
+                  <User className="h-5 w-5" />
+                </Button>
+              </Link>
+            )}
             
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative">
@@ -80,9 +116,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       {link.label}
                     </Link>
                   ))}
-                  <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)}>
-                    <span className="text-lg font-medium text-muted-foreground">Admin Login</span>
-                  </Link>
+                  <div className="border-t pt-6 mt-2">
+                    {user ? (
+                      <>
+                        <Link href="/account" onClick={() => setIsMobileMenuOpen(false)}>
+                          <span className="block text-lg font-medium mb-4">My Account</span>
+                        </Link>
+                         {isAdmin && (
+                          <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)}>
+                            <span className="block text-lg font-medium mb-4">Admin Dashboard</span>
+                          </Link>
+                        )}
+                        <Button variant="outline" className="w-full justify-start" onClick={() => {
+                          logout();
+                          setIsMobileMenuOpen(false);
+                        }}>
+                          <LogOut className="mr-2 h-4 w-4" /> Logout
+                        </Button>
+                      </>
+                    ) : (
+                      <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>
+                        <Button className="w-full">Login / Register</Button>
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
@@ -100,8 +157,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
             <h3 className="font-heading font-bold text-2xl text-primary mb-4">Sheliana</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Curated fashion for the modern individual. Quality, style, and elegance in every piece.
+            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+              Curated African fashion for the modern individual. Quality, style, and elegance in every piece.
+            </p>
+            <p className="text-sm font-medium">
+              Contact Nelvin: <a href="tel:0754961079" className="hover:text-primary transition-colors">0754 961 079</a>
             </p>
           </div>
           <div>
@@ -116,7 +176,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h4 className="font-bold mb-4">Customer Care</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#">Contact Us</a></li>
+              <li><Link href="/contact">Contact Us</Link></li>
               <li><a href="#">Shipping Information</a></li>
               <li><a href="#">Returns & Exchanges</a></li>
               <li><a href="#">Size Guide</a></li>

@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { Layout } from "@/components/layout";
 import NotFound from "@/pages/not-found";
 
@@ -15,6 +16,9 @@ import Cart from "@/pages/cart";
 import Checkout from "@/pages/checkout";
 import OrderConfirmation from "@/pages/order-confirmation";
 import Admin from "@/pages/admin";
+import ContactPage from "@/pages/contact";
+import AuthPage from "@/pages/auth";
+import AccountPage from "@/pages/account";
 
 function Router() {
   return (
@@ -27,6 +31,9 @@ function Router() {
         <Route path="/checkout" component={Checkout} />
         <Route path="/order-confirmation/:id" component={OrderConfirmation} />
         <Route path="/admin" component={Admin} />
+        <Route path="/contact" component={ContactPage} />
+        <Route path="/login" component={AuthPage} />
+        <Route path="/account" component={AccountPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
@@ -36,12 +43,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </CartProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
