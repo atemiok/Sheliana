@@ -1,0 +1,344 @@
+You have ALREADY created a full-stack ecommerce app on Replit for an "Electro Fashion Store" using React (Vite) + Node/Express + SQLite/Prisma, following my earlier instructions.
+
+Now, IMPROVE and EXTEND that existing project with the following requirements. Do NOT start from scratch unless absolutely necessary. Reuse and refactor existing code.
+
+=====================================
+STORE BRAND & PRODUCT CATALOG
+=====================================
+
+1. Store name and branding
+   - Change all branding, text, titles, logos, etc. to use:
+     - Store name: **Sheliana**
+   - Wherever "Electro Fashion Store" or any old name appears, replace it with "Sheliana".
+   - Ensure `<title>` in index.html and any meta tags in the frontend also say “Sheliana | [page name]”.
+
+2. Product types
+   The store focuses on fashion items:
+   - Bags
+   - Dresses
+   - Shoes
+   - Belts
+   - Caps
+   - Sunglasses (explicitly add this category)
+   - (Allow adding more categories in the future.)
+
+3. Product model & multiple photos
+   In the database (Prisma schema or equivalent), extend the product model to support **multiple photos per product**:
+   - Create a `ProductImage` model with:
+     - id
+     - productId
+     - imageUrl
+     - altText
+     - optional "angle" or "label" (e.g., "front", "side", "close-up").
+   - Relation: `Product` has many `ProductImage`.
+   - Enforce in backend validation that each product must have at least **3 images** when created (3 different URLs).
+
+   For example (Prisma-style):
+
+   ```prisma
+   model Product {
+     id          Int             @id @default(autoincrement())
+     name        String
+     description String
+     price       Int
+     category    String
+     forGender   String          // "MEN", "WOMEN", "BOYS", "GIRLS", "UNISEX"
+     forAgeGroup String          // "ADULT", "KIDS"
+     isNew       Boolean         @default(false)
+     isBest      Boolean         @default(false)
+     createdAt   DateTime        @default(now())
+     images      ProductImage[]
+   }
+
+   model ProductImage {
+     id        Int      @id @default(autoincrement())
+     productId Int
+     imageUrl  String
+     altText   String?
+     angle     String?  // e.g. "front", "side", "detail"
+     product   Product  @relation(fields: [productId], references: [id])
+   }
+FILTERS, SORTING & CATEGORIES
+
+Frontend filters and sorting
+On the Shop / Product Listing page, add a filter and sort toolbar with:
+
+FILTERS:
+
+By category: Bags, Dresses, Shoes, Belts, Caps, Sunglasses, All.
+
+By target:
+
+Adults / Kids
+
+By gender:
+
+Girls, Boys, Women, Men, Unisex
+(Use whatever mapping fits the Product model’s forGender and forAgeGroup fields.)
+
+SORTING:
+
+Sort options:
+
+Price: Low to High
+
+Price: High to Low
+
+Latest (most recent createdAt first)
+
+New (items where isNew = true first)
+
+Best (items where isBest = true first)
+
+UX:
+
+Implement as a combination of dropdowns, pills, or toggle chips.
+
+All filters and sorting should work together:
+
+Example: “Dresses for Girls / Kids, sorted by Latest”.
+
+Backend support for filters & sorting
+
+Update GET /api/products to accept query parameters:
+
+category (string)
+
+ageGroup (e.g. ADULT / KIDS)
+
+gender (MEN / WOMEN / BOYS / GIRLS / UNISEX)
+
+sort (PRICE_ASC, PRICE_DESC, LATEST, NEW, BEST)
+
+Implement corresponding database queries.
+
+Ensure the frontend calls these query params when the user changes filters or sorting.
+
+=====================================
+UI, COLORS & VISUAL STYLE
+
+Color palette (IMPORTANT)
+
+Keep the overall color palette, feel, and style consistent with the original reference:
+https://electro-fashion-store.vercel.app/
+
+HOWEVER: Do NOT use blue anywhere.
+
+No blue text, no blue buttons, no blue borders, no blue backgrounds.
+
+Review all CSS, Tailwind classes, and inline styles:
+
+Remove or replace any blue tones (#0000FF, #3b82f6, #1d4ed8, etc.).
+
+Use warm, modern colors and neutrals inspired by the reference site but completely avoid blue hues.
+
+Define a small design system (variables/tokens) for:
+
+--color-primary
+
+--color-secondary
+
+--color-accent
+
+--color-bg
+
+--color-text
+So if I want to tweak later, I only touch a few variables.
+
+Latest visual techniques & responsiveness
+
+Ensure the layout is fully responsive using CSS Grid and Flexbox:
+
+Mobile first:
+
+1-column product grid on small screens.
+
+2–4 columns on tablets and desktop.
+
+Use modern UI touches:
+
+Smooth hover transitions on product cards and buttons (transition, transform, box-shadow).
+
+Subtle scale-up on hover for cards/images.
+
+Rounded corners and soft shadows for cards and modals.
+
+Fixed or sticky header on scroll (if appropriate).
+
+Make sure the site looks polished on:
+
+Phones
+
+Tablets
+
+Laptops / Desktop (large screens)
+
+Product detail page with extra images
+
+On the product detail page:
+
+Show a main large product image.
+
+Underneath or alongside, show a thumbnail strip or gallery of the additional product images (from ProductImage table).
+
+When user clicks/thumbnails, update the main image.
+
+Use good UX: highlight selected thumbnail, smooth transitions.
+
+=====================================
+PAYMENT FLOW (PAYBILL + M-PESA CODE)
+
+Paybill and account details
+
+Use the following:
+
+Paybill: 247247
+
+Account: 100100100
+
+Keep them configurable via environment variables but default to these values if env vars not set:
+
+PAYBILL_NUMBER default 247247
+
+PAYBILL_ACCOUNT default 100100100
+
+Checkout and order submission
+
+On the checkout page:
+
+Show the message:
+“Please pay KES {total} to Paybill 247247, Account 100100100 using M-Pesa on your phone. After payment, enter your M-Pesa confirmation code below.”
+
+Add an input field:
+
+Label: “M-Pesa confirmation code”
+
+Required
+
+When the user submits the order:
+
+POST to /api/orders including:
+
+Customer details
+
+Cart items
+
+Total amount
+
+mpesaCode
+
+For audit, also attach paybillNumber and paybillAccount from backend.
+
+The backend should:
+
+Validate mpesaCode is present and reasonable length.
+
+Create the order with status = "PENDING_VERIFICATION" as before.
+
+Return an order ID and confirmation message.
+
+On the frontend:
+
+Redirect to an Order Confirmation page with:
+
+Order ID
+
+Status “Pending Verification”
+
+Summary of items and total.
+
+Clear reminder that payment is being verified manually.
+
+=====================================
+ADMIN / PRODUCT MANAGEMENT
+
+Admin panel (simple, within same app)
+
+Add a simple admin page (e.g. route /admin) for internal use where I can:
+
+Add new products.
+
+Edit product details:
+
+Name, description, price, category, gender, age group.
+
+Flags: isNew, isBest.
+
+Add / edit / delete multiple photos for each product:
+
+Manage at least 3 image URLs per product.
+
+Show them in a list with preview thumbnails.
+
+Implementation suggestions:
+
+Admin can be enabled with a simple password (stored in env variable like ADMIN_PASSWORD) and a login form.
+
+Use simple session (in-memory) or token stored in localStorage for now.
+
+The admin UI must be functional and easy to use:
+
+Forms with validation and inline error messages.
+
+Ability to upload or paste image URLs (no need for file storage, URLs are fine).
+
+Backend routes for admin
+
+Protected routes (basic auth or simple token) for:
+
+POST /api/admin/products – create product with images.
+
+PUT /api/admin/products/:id – edit product.
+
+DELETE /api/admin/products/:id – delete product (optional).
+
+POST /api/admin/products/:id/images – add image(s).
+
+DELETE /api/admin/products/images/:imageId – delete one image.
+
+Make sure these routes reuse the same Product and ProductImage models and enforce at least 3 images when finalizing a product (e.g., prevent deletion if it would leave fewer than 3).
+
+=====================================
+CLEANUP & QUALITY CHECK
+
+Clean up unused code & styles
+
+Remove any leftover references to old names/brands.
+
+Remove or refactor any blue color in CSS or components.
+
+Ensure components are well-organized:
+
+e.g. components/products, components/filters, components/admin.
+
+Testing and UX polish
+
+Verify:
+
+Browse categories (bags, dresses, shoes, belts, caps, sunglasses, etc.).
+
+Filter by Adults/Kids, Boys/Girls, etc.
+
+Sort by price, latest, new, best.
+
+See multiple images on product detail page and switch between them.
+
+Add to cart, go to checkout.
+
+See Paybill (247247) and Account (100100100) clearly.
+
+Enter M-Pesa confirmation code and place order successfully.
+
+Admin can log in, add/edit products, and manage multiple images.
+
+The final result should feel like a polished, modern fashion ecommerce site called Sheliana, with:
+
+Strong responsiveness,
+
+Modern visual techniques,
+
+Multiple product photos,
+
+Rich filtering/sorting,
+
+And a clear Paybill-based payment flow using M-Pesa confirmation codes (BUT no API integrations).

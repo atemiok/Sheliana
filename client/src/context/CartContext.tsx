@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { Product } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 
@@ -27,8 +27,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const existingItem = currentItems.find(item => item.id === product.id);
       if (existingItem) {
         toast({
-          title: "Updated cart",
-          description: `Increased quantity of ${product.name}`,
+          title: "Cart Updated",
+          description: `Added another ${product.name}`,
+          duration: 2000,
         });
         return currentItems.map(item =>
           item.id === product.id
@@ -37,8 +38,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         );
       }
       toast({
-        title: "Added to cart",
-        description: `${product.name} added to your cart`,
+        title: "Added to Cart",
+        description: `${product.name} is now in your bag`,
+        duration: 2000,
       });
       return [...currentItems, { ...product, quantity: 1 }];
     });
