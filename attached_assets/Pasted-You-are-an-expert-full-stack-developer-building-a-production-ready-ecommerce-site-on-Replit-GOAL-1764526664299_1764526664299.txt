@@ -1,0 +1,417 @@
+You are an expert full-stack developer building a production-ready ecommerce site on Replit.
+
+GOAL  
+Build a FULL project (frontend + backend + database) for an ecommerce website that looks and behaves like this reference:  
+https://electro-fashion-store.vercel.app/  
+The site is an “Electro Fashion Store” selling electronics / fashion accessories.
+
+IMPORTANT CONSTRAINTS  
+1. Everything must run entirely on Replit (frontend + backend + DB in one project).  
+2. Use a modern, simple stack:
+   - Backend: Node.js + Express (TypeScript if you prefer, otherwise JavaScript).
+   - Database: SQLite using Prisma ORM (or another simple file-based DB that works well on Replit).
+   - Frontend: React + Vite (TypeScript preferred, but JS is okay).  
+3. Payment flow:
+   - NO actual M-Pesa API integrations.
+   - At checkout, show the user PAYBILL and ACCOUNT details.
+   - After the user pays on their phone, they must enter the M-Pesa confirmation code (a text input).
+   - Save that confirmation code together with the order in the database and mark the order as “Pending Verification” or “Paid (unverified)”.
+4. COLORS & STYLING
+   - Match the color palette, look and feel, and general layout of https://electro-fashion-store.vercel.app/
+   - Use similar typography, button styles, hover states, banner styles, and card layouts.
+   - Make it fully responsive (mobile, tablet, desktop).
+
+==================================================
+PROJECT STRUCTURE & TECHNICAL REQUIREMENTS
+==================================================
+
+Create a monorepo-like structure inside one Replit project:
+
+- /backend
+  - server.js (or server.ts)
+  - /src
+    - routes
+      - products.js
+      - orders.js
+    - models (if needed)
+    - db.ts or prisma files
+  - package.json
+
+- /frontend
+  - Vite React app
+  - src/
+    - main.(tsx|jsx)
+    - App.(tsx|jsx)
+    - components/
+    - pages/
+  - package.json
+
+- Root
+  - A README explaining how to run both frontend and backend on Replit.
+  - Optionally a simple script or Procfile to start both or instructions to use two repls (if necessary, explain clearly).
+
+If using a single package.json, set up scripts like:
+- "dev:backend"
+- "dev:frontend"
+
+Or use concurrently to run both.
+
+==================================================
+BACKEND DETAILS (Node + Express)
+==================================================
+
+1. General setup
+   - Initialize an Express server listening on a PORT from environment variables (default 3000).
+   - Use CORS to allow requests from the frontend origin.
+   - Parse JSON request bodies.
+
+2. Environment Variables
+   Use a .env file and load with dotenv:
+   - PAYBILL_NUMBER
+   - PAYBILL_ACCOUNT
+   - FRONTEND_URL (for CORS)
+   - DATABASE_URL (if needed for Prisma + SQLite)
+
+3. Database (Prisma + SQLite suggested)
+   - Create a Prisma schema with models:
+
+   ```prisma
+   model Product {
+     id          Int      @id @default(autoincrement())
+     name        String
+     description String
+     price       Int      // store in KES cents or just as integer KES
+     imageUrl    String
+     category    String
+     inStock     Boolean  @default(true)
+     createdAt   DateTime @default(now())
+   }
+
+   model Order {
+     id              Int       @id @default(autoincrement())
+     customerName    String
+     customerPhone   String
+     customerEmail   String?
+     customerAddress String
+     totalAmount     Int
+     mpesaCode       String
+     paybillNumber   String
+     paybillAccount  String
+     status          String    // e.g. "PENDING_VERIFICATION", "CONFIRMED", "CANCELLED"
+     createdAt       DateTime  @default(now())
+     items           OrderItem[]
+   }
+
+   model OrderItem {
+     id        Int    @id @default(autoincrement())
+     orderId   Int
+     productId Int
+     quantity  Int
+     price     Int
+     product   Product @relation(fields: [productId], references: [id])
+     order     Order   @relation(fields: [orderId], references: [id])
+   }
+Generate migrations and apply them so the database is ready.
+
+API Endpoints
+
+GET /api/products
+
+Returns list of all products.
+
+Supports optional filters: category, search query.
+
+GET /api/products/:id
+
+Returns single product details.
+
+POST /api/orders
+
+Body should include:
+
+customerName
+
+customerPhone
+
+customerEmail (optional)
+
+customerAddress
+
+items: array of { productId, quantity }
+
+totalAmount
+
+mpesaCode
+
+Backend should:
+
+Validate all fields (non-empty, phone number format, etc.).
+
+Save the order and related order items.
+
+Save paybillNumber and paybillAccount from environment variables.
+
+Set status = "PENDING_VERIFICATION".
+
+Return JSON with order summary and a friendly message like:
+"Thank you! Your order has been received and is pending verification. We will contact you shortly."
+
+GET /api/orders/:id
+
+Returns order details with items (for confirmation page).
+
+(Optional) GET /api/orders (admin use)
+
+List of orders with filters by status.
+
+Validation rules (basic)
+
+mpesaCode must be non-empty and reasonable length (6–12 characters).
+
+customerPhone should be a valid Kenyan phone format (e.g. +2547..., 07...).
+
+items cannot be empty and quantities must be >= 1.
+
+NO Mpesa API calls
+
+Do NOT call any external payments API.
+
+The backend should only store the mpesaCode as a string and treat it as “user-entered confirmation”.
+
+==================================================
+FRONTEND DETAILS (React + Vite)
+
+General
+
+Single-page application styled to closely match https://electro-fashion-store.vercel.app/
+.
+
+Use React Router for navigation between:
+
+Home
+
+Category pages (if needed)
+
+Product details
+
+Cart
+
+Checkout
+
+Order confirmation / thank-you page
+
+Global Layout
+
+Header:
+
+Store logo / name (“Sheliana” or “Electro Fashion Store” or similar).
+
+Navigation links (Home, Shop, maybe About, Contact).
+
+Cart icon with item count.
+
+Hero / banner section on home page:
+
+Large background with main promo text (e.g. “Stay stylish. Stay connected.”).
+
+A call-to-action button “Shop Now”.
+
+Product grid:
+
+Cards similar to the reference site:
+
+Product image
+
+Product name
+
+Price
+
+“Add to Cart” button
+
+Hover effect consistent with the reference style.
+
+Footer:
+
+Contact info, social media icons, etc.
+
+Color & Style Requirements
+
+Inspect the visual style of https://electro-fashion-store.vercel.app/
+ and match:
+
+Primary background color
+
+Primary accent color
+
+Button background and hover colors
+
+Text colors and general mood
+
+Use CSS, SCSS, or Tailwind – whichever is easiest – but keep styles clean and organized.
+
+Make sure the app looks VERY close in colors and feel to that reference site.
+
+State Management
+
+Use React Context or a simple state manager (like Zustand) for:
+
+Cart state (items, quantities, total).
+
+Cart operations:
+
+Add to cart from product cards and product detail page.
+
+Remove item from cart.
+
+Change quantity.
+
+Display subtotal.
+
+Pages
+
+a) Home Page
+
+Hero banner.
+
+Featured products section.
+
+Category sections if needed.
+
+b) Product Listing Page (Shop)
+
+Grid of all products.
+
+Filter by category.
+
+Search bar for product name.
+
+c) Product Details Page
+
+Large product image.
+
+Name, price, description, availability.
+
+"Add to Cart" button.
+
+Maybe related products.
+
+d) Cart Page
+
+Table/list of cart items.
+
+Each row: image, name, price, quantity (editable), subtotal, remove button.
+
+Show total at the bottom.
+
+Button “Proceed to Checkout”.
+
+e) Checkout Page
+
+Form fields:
+
+Full name
+
+Phone number
+
+Email (optional)
+
+Delivery address
+
+Order summary (items and total).
+
+PAYBILL + ACCOUNT info:
+
+Display the Paybill and Account from environment variables (fetched from backend).
+
+For example:
+"Please pay KES {total} to Paybill {PAYBILL_NUMBER}, Account {PAYBILL_ACCOUNT} using M-Pesa on your phone."
+
+Below these instructions, add:
+
+Input field: “Enter your M-Pesa confirmation code”
+
+Button: “Complete Order”
+
+When the user clicks “Complete Order”, call POST /api/orders with all details and the mpesaCode.
+
+f) Order Confirmation Page
+
+After successful POST /api/orders, redirect to /order/:id or a confirmation page.
+
+Show:
+
+Thank you message.
+
+Order ID.
+
+Status: “Pending Verification”.
+
+Summary of the items and total.
+
+Instructions like:
+"You will receive a confirmation via SMS or email once your payment has been verified."
+
+Error & Loading States
+
+Show loading spinners while fetching products.
+
+Show error messages for network issues or invalid form submissions.
+
+Validate form fields on the frontend and show friendly messages.
+
+==================================================
+CONFIGURATION & RUNNING ON REPLIT
+
+Add instructions in README:
+
+How to install dependencies for backend and frontend.
+
+cd backend && npm install
+
+cd frontend && npm install
+
+How to run both in development (e.g. use two tabs in Replit).
+
+Environment variables to set in Replit:
+
+PAYBILL_NUMBER (e.g. "123456")
+
+PAYBILL_ACCOUNT (e.g. "ELECTROFASHION")
+
+FRONTEND_URL (e.g. "http://localhost:5173
+")
+
+How to migrate the database (if using Prisma):
+
+npx prisma migrate dev --name init
+
+Ensure that:
+
+The frontend base URL for API calls is configurable via environment variable (e.g. VITE_API_URL).
+
+CORS is correctly set up on the backend.
+
+==================================================
+QUALITY & CLEANUP
+
+Make sure all major flows are tested:
+
+Browsing products.
+
+Adding items to cart.
+
+Going to checkout.
+
+Viewing Paybill + Account info.
+
+Entering M-Pesa confirmation code.
+
+Submitting the order and seeing a confirmation page.
+
+The final result should:
+
+Look close in style and colors to https://electro-fashion-store.vercel.app/
+
+Be user-friendly and responsive.
+
+Use clean, commented code so it’s easy to extend later.
